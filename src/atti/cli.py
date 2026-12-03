@@ -317,6 +317,28 @@ def cmd_regional(args) -> int:
 
 
 
+def cmd_ergo(args) -> int:
+    from atti import adapters, ergo, measure, sources, tokenization, v2
+
+    try:
+        status = ergo.run(_root())
+    except measure.PublishedResultsError as exc:
+        print(f"REFUSED: {exc}. Published Ergo results were left unchanged; nothing was written.",
+              file=sys.stderr)
+        return EXIT_BLOCKED
+    except sources.NetworkError as exc:
+        return _network_error(exc)
+    except (v2.VerificationError, adapters.FrontierError, tokenization.TokenizerIntegrityError) as exc:
+        print(f"VERIFICATION FAILED: {exc}; no output was written", file=sys.stderr)
+        return EXIT_VERIFICATION
+    for st in status.values():
+        extra = st.get("equivalent_to") or st.get("reason") or ""
+        print(f"{st['display']}: {st['status']}" + (f" ({extra[:120]})" if extra else ""))
+    _print_peak_memory()
+    print("wrote " + ", ".join(str(p) for p in ergo.OUTPUTS.values()))
+    return 0
+
+
 def _refused(exc) -> int:
     print(f"REFUSED: {exc}. Published results were left unchanged; nothing was written. API counts need the "
           "provider keys or the local API cache; local tokenizer rows can be checked with `pytest -q`.",
@@ -418,6 +440,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("regional", help="measure Arabic-focused and Arab-developed tokenizers on the 100 "
                    "current_law_v2 pairs (tokenizer files only; writes only the *_regional outputs)"
                    ).set_defaults(func=cmd_regional)
+    sub.add_parser("ergo", help="measure the Amazon Ergo 1.0 tokenizer on the 100 current_law_v2 pairs "
+                   "(tokenizer files only; writes only the *_ergo outputs)").set_defaults(func=cmd_ergo)
     args = p.parse_args(argv)
     return args.func(args)
 

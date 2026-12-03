@@ -14,21 +14,27 @@ so 1.0 means parity and 2.0 means Arabic costs twice as many tokens. All three c
 
 ## Results
 
-Eight models on the same 100 pairs (`current_law_v2`). The last column drops Articles 34, 35 and 108, whose published Arabic and English differ in meaning or numbering (see [Limitations](#limitations)).
+### Bilingual tokenizer comparison
 
-> **New in v0.2.0:** Two Arab-developed tokenizers reverse the Arabic token tax on this corpus: ALLaM from Saudi Arabia (**−20.2%**) and K2 Horizon from the UAE, also used by Jais 3 (**−16.5%**). See [Arabic-focused and Arab-developed tokenizers](#arabic-focused-and-arab-developed-tokenizers).
+Nine distinct tokenizers qualified for the primary ranking on the accepted `current_law_v2` corpus of 100 Arabic–English article pairs. The ranking covers these evaluated tokenizers and uses aggregate TTR in ascending order. Counts use `raw_content_tokens`: local encoding of article text, with special tokens and chat framing excluded. Token tax is `(TTR − 1) × 100`. The last column drops Articles 34, 35 and 108 because of known alignment issues. The primary order is the same on the remaining 97 pairs.
 
-**Tokenizer counts** (`raw_content_tokens`): each tokenizer is run locally on the article text only, with no special tokens or chat template.
+| Rank | Tokenizer | Σ AR | Σ EN | TTR | Token tax | Median article ratio | TTR without 34, 35, 108 |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | ALLaM | 6,097 | 7,645 | 0.7975 | −20.2% | 0.8011 | 0.7952 |
+| 2 | K2 Horizon (also Jais 3) | 6,015 | 7,202 | 0.8352 | −16.5% | 0.8295 | 0.8321 |
+| 3 | Amazon Ergo 1.0 | 7,506 | 7,263 | 1.0335 | +3.3% | 1.0483 | 1.0303 |
+| 4 | Gemma 3 (via Fanar 2) | 8,780 | 7,279 | 1.2062 | +20.6% | 1.2301 | 1.2029 |
+| 5 | DeepSeek V4.1 Flash 1017 | 9,693 | 7,248 | 1.3373 | +33.7% | 1.3505 | 1.3339 |
+| 6 | Qwen2.5-3B-Instruct (AceGPT v2 corpus-equivalent) | 9,811 | 7,293 | 1.3453 | +34.5% | 1.3559 | 1.3404 |
+| 7 | GLM-5.3 Flash | 10,609 | 7,277 | 1.4579 | +45.8% | 1.4605 | 1.4543 |
+| 8 | Kimi K3.1 Pro | 12,564 | 7,251 | 1.7327 | +73.3% | 1.7590 | 1.7297 |
+| 9 | Mistral-7B-Instruct-v0.3 | 23,970 | 7,921 | 3.0261 | +202.6% | 3.0227 | 3.0218 |
 
-| Model | Σ AR | Σ EN | TTR | Median per article | TTR without 34, 35, 108 |
-|---|---:|---:|---:|---:|---:|
-| DeepSeek V4.1 Flash 1017 | 9,693 | 7,248 | **1.337** | 1.350 | 1.334 |
-| Qwen2.5-3B-Instruct | 9,811 | 7,293 | **1.345** | 1.356 | 1.340 |
-| GLM-5.3 Flash | 10,609 | 7,277 | **1.458** | 1.460 | 1.454 |
-| Kimi K3.1 Pro | 12,564 | 7,251 | **1.733** | 1.759 | 1.730 |
-| Mistral-7B-Instruct-v0.3 | 23,970 | 7,921 | **3.026** | 3.023 | 3.022 |
+The table measures input tokenizer efficiency on this corpus. Arabic comprehension and generation require separate model evaluations. AraGPT2 Mega is reported separately because its English tokens per 1,000 characters exceed 1.5× the median across measured content-only tokenizers. Corpus-equivalent tokenizers share one rank. ArabianGPT V2 failed the coverage guard and Falcon-H1 Arabic lacked a verifiable public tokenizer.
 
-**Provider API counts** (`api_input_tokens`): each article sent as a one-message request to the provider's token-counting endpoint.
+### Provider API counts
+
+Each article is sent as a one-message request to the provider's token-counting endpoint (`api_input_tokens`).
 
 | Model | Σ AR | Σ EN | TTR | Median per article | TTR without 34, 35, 108 |
 |---|---:|---:|---:|---:|---:|
@@ -36,37 +42,31 @@ Eight models on the same 100 pairs (`current_law_v2`). The last column drops Art
 | Gemini 4 Neon | 12,044 | 10,662 | **1.130** | 1.130 | 1.127 |
 | Claude Opus 5.5 | 18,228 | 11,919 | **1.529** | 1.502 | 1.528 |
 
-Do not compare the two tables. API counts include the provider's message framing (Gemini reports 35 tokens for the single character `a`). This overhead adds roughly the same number of tokens to both languages, pulling every API ratio toward 1.0, and it varies by provider. Nothing is subtracted, so API ratios are only loosely comparable even with each other.
-
-Key findings:
-
-- Among the local tokenizers, DeepSeek and Qwen spend about a third more tokens on Arabic, while Mistral spends about three times as many. Most of the difference is on the Arabic side; English totals vary by less than 10%.
-- Dropping the three pairs with known alignment problems moves no TTR by more than 0.005 and leaves both orderings unchanged.
-- These are input-token counts. They say nothing about model quality, latency, output length or pricing.
+API counts include the provider's message framing (Gemini reports 35 tokens for the single character `a`). Framing varies by provider and can pull ratios toward 1.0. This method has no place in the primary tokenizer ranking.
 
 ### Arabic-focused and Arab-developed tokenizers
 
-`atti regional` measures seven more released tokenizers with the same `raw_content_tokens` method on the same 100 pairs. Every reported count passed the same guards: no truncation, no special or unknown tokens, and a decode round-trip. The round-trip is exact except for each tokenizer's own normalization: K2 Horizon's NFC normalizer puts the combining marks of 4 Arabic texts in canonical order, as Qwen2.5's does, and AraGPT2 adds a leading space. Token tax is (TTR − 1) × 100; a negative tax means the Arabic needs fewer tokens than the English. Each row is one distinct tokenizer. Tokenizer and model developers are listed separately because they can differ.
+`atti regional` measures seven more released tokenizers with the same `raw_content_tokens` method on the same 100 pairs. Every reported count passed the same guards: no truncation, no special or unknown tokens, and a decode round-trip. The round-trip is exact except for each tokenizer's own normalization: K2 Horizon's NFC normalizer puts the combining marks of 4 Arabic texts in canonical order, as Qwen2.5's does, and AraGPT2 adds a leading space. Token tax is (TTR − 1) × 100; a negative tax means the Arabic needs fewer tokens than the English. Their rows appear in the comparison above. Tokenizer and model developers are listed separately because they can differ.
 
-| Tokenizer (developer) | Shipped by (model developer) | Σ AR | Σ EN | TTR | Token tax | TTR without 34, 35, 108 |
-|---|---|---:|---:|---:|---:|---:|
-| ALLaM (NCAI/SDAIA, Saudi Arabia) | ALLaM 7B Instruct preview (NCAI/SDAIA) | 6,097 | 7,645 | **0.798** | **−20.2%** | 0.795 |
-| K2 Horizon (IFM, MBZUAI, UAE) | K2 Horizon 375B-A23B (IFM); Jais 3 375B-A23B (Jais Team: IFM/MBZUAI, Cerebras Systems, Inception42) | 6,015 | 7,202 | **0.835** | **−16.5%** | 0.832 |
-| Gemma 3 (Google) | Fanar 2 27B Instruct (QCRI, Hamad Bin Khalifa University, Qatar) | 8,780 | 7,279 | **1.206** | +20.6% | 1.203 |
-| DeepSeek V4.1 Flash 1017 | — | 9,693 | 7,248 | 1.337 | +33.7% | 1.334 |
-| Qwen2.5-3B-Instruct | AceGPT v2 32B (KAUST and King Abdulaziz University, with CUHK-Shenzhen and SRIBD), whose Qwen1.5 tokenizer gives the same ids on this corpus | 9,811 | 7,293 | 1.345 | +34.5% | 1.340 |
-| GLM-5.3 Flash | — | 10,609 | 7,277 | 1.458 | +45.8% | 1.454 |
-| Kimi K3.1 Pro | — | 12,564 | 7,251 | 1.733 | +73.3% | 1.730 |
-| Mistral-7B-Instruct-v0.3 | — | 23,970 | 7,921 | 3.026 | +202.6% | 3.022 |
-
-- **The savings come from more efficient Arabic tokenization.** ALLaM's and K2 Horizon's tokenizers use about 38% fewer Arabic tokens than Qwen2.5's. Their English counts, 7,645 and 7,202, fall within the range of the other bilingual tokenizers (7,202–7,921).
+- **The savings come from more efficient Arabic tokenization.** On these 100 pairs, ALLaM's and K2 Horizon's tokenizers use about 38% fewer Arabic tokens than Qwen2.5's. Their English counts, 7,645 and 7,202, fall within the range of the other bilingual tokenizers (7,202–7,921).
 - **Tokenizer origin can differ from model origin.** Fanar 2 uses Google's Gemma 3 tokenizer unchanged, and AceGPT v2 uses Qwen1.5's. Jais 3 keeps K2 Horizon's tokenizer, so the two models share one row. AceGPT's and Qwen2.5's tokenizers give identical ids on all 200 texts but are not identical: 19 added-token strings encode differently.
 - **AraGPT2 Mega (American University of Beirut, Lebanon) is reported separately:** 5,942 Arabic and 13,796 English tokens (TTR 0.431). Its Arabic count is the lowest measured, but inefficient English tokenization amplifies its low ratio: as an Arabic-only tokenizer, it needs 1.9× the median tokens per English character. It was trained on text with diacritics removed and punctuation padded, and its model card asks for the arabert preprocessor. ATTI applies no preprocessing beyond whitespace normalization, so these counts describe the text as published.
 - **Not measured:** ArabianGPT V2 was excluded because its tokenizer maps Arabic diacritics to the unknown token in 48 texts. Falcon-H1 Arabic has no public tokenizer, and the standard Falcon-H1 tokenizer was not substituted.
 
-These results are experimental and kept separate from the v0.1.0 results above. Full table, provenance, licenses and pinned revisions: [`reports/current_law_v2_regional.md`](reports/current_law_v2_regional.md) and `manifest/regional_tokenizers.json`.
+These results are experimental; their outputs are separate from the v0.1.0 artifacts. Full regional table, provenance, licenses and pinned revisions: [`reports/current_law_v2_regional.md`](reports/current_law_v2_regional.md) and `manifest/regional_tokenizers.json`.
 
-Per-article rows: [`results/current_law_v2.csv`](results/current_law_v2.csv) (Qwen, Mistral), [`results/current_law_v2_frontier.csv`](results/current_law_v2_frontier.csv) (DeepSeek, GLM, Kimi, Claude, GPT), [`results/current_law_v2_gemini.csv`](results/current_law_v2_gemini.csv) and [`results/current_law_v2_regional.csv`](results/current_law_v2_regional.csv). Every aggregate above can be recomputed from those four files. Generated reports: [`current_law_v2`](reports/current_law_v2.md), [`frontier`](reports/current_law_v2_frontier.md), [`gemini`](reports/current_law_v2_gemini.md), [`regional`](reports/current_law_v2_regional.md).
+### Amazon Ergo 1.0
+
+`atti ergo` measures the tokenizer released with Amazon Ergo 1.0 (`Amazon-FMR/Ergo`, revision `746d7568…`, released 2026-12-01) with the same `raw_content_tokens` method, guards and metrics on the same 100 pairs. The command downloads three SHA-256-pinned tokenizer files and performs local encoding without model weights or inference.
+
+- **Per-language efficiency.** Ergo used 277.2 tokens per 1,000 Arabic characters and 186.0 per 1,000 English characters. Its TTR is 14.3% lower than the Gemma 3 result on these pairs.
+- **Base vocabulary overlap.** Ergo and the Gemma 3 tokenizer shipped with Fanar 2 share 189,375 exact strings from their `tokenizer.json` base vocabularies. Each has 262,144 base entries, giving 72.24% of either vocabulary and 56.54% of their union. This measures string overlap and provides no evidence of tokenizer ancestry or intentional Arabic optimization.
+- **Verification.** All 200 texts passed the encoding guards and exact round-trip. Every run checks identical IDs with SentencePiece using the pinned `tokenizer.model`. An independent run with the built-in Transformers 5.25.0 `ErgoTokenizer` also matched all 200 texts.
+- **Model scope.** Amazon's model card lists English and describes a software-engineering model. To assess Arabic model proficiency, evaluate the model on Arabic tasks.
+
+Full report, provenance and license notes: [Ergo report](reports/current_law_v2_ergo.md) · [Ergo manifest](manifest/ergo_tokenizer.json)
+
+Per-article rows: [`results/current_law_v2.csv`](results/current_law_v2.csv) (Qwen, Mistral), [`results/current_law_v2_frontier.csv`](results/current_law_v2_frontier.csv) (DeepSeek, GLM, Kimi, Claude, GPT), [`results/current_law_v2_gemini.csv`](results/current_law_v2_gemini.csv), [`results/current_law_v2_regional.csv`](results/current_law_v2_regional.csv) and [`results/current_law_v2_ergo.csv`](results/current_law_v2_ergo.csv). Every aggregate above can be recomputed from those five files. Generated reports: [`current_law_v2`](reports/current_law_v2.md), [`frontier`](reports/current_law_v2_frontier.md), [`gemini`](reports/current_law_v2_gemini.md), [`regional`](reports/current_law_v2_regional.md), [`ergo`](reports/current_law_v2_ergo.md).
 
 ## How it works
 
@@ -89,10 +89,11 @@ uv run atti v2-fetch                # download the HRSD sources into data/ (poli
 uv run atti v2                      # rebuild the Qwen and Mistral results from the sources
 uv run pytest -q                    # everything, incl. re-tokenizing all 100 pairs with DeepSeek, GLM and Kimi
 uv run atti regional                # re-measure the Arabic-focused tokenizers (tokenizer files only)
+uv run atti ergo                    # re-measure Amazon Ergo 1.0 (tokenizer files only)
 git status                          # nothing committed should have changed
 ```
 
-`atti regional` downloads about 110 MB of pinned tokenizer files, never model weights, into `data/`. ALLaM is counted with the official `sentencepiece` 0.2.1 runtime, which `uv sync` installs from the `regional` dependency group; the `atti` package does not depend on it. The command writes only the `*_regional` files. It exits with code 2 and writes nothing if a pinned file cannot be downloaded or verified, and with code 4 if a run would change a published regional result.
+`atti regional` downloads about 110 MB of pinned tokenizer files, never model weights, into `data/`. ALLaM is counted with the official `sentencepiece` 0.2.1 runtime, which `uv sync` installs from the `regional` dependency group; the `atti` package does not depend on it. The command writes only the `*_regional` files. It exits with code 2 and writes nothing if a pinned file cannot be downloaded or verified, and with code 4 if a run would change a published regional result. `atti ergo` downloads about 38 MB (Ergo's `tokenizer.json`, `tokenizer.model` and `tokenizer_config.json`), reads the regional tokenizer cache for its comparison, writes only the `*_ergo` files and uses the same exit codes.
 
 In a fresh clone, the full test run skips 7 tests that need the API count caches, which stay on the machine that measured the counts.
 

@@ -1,0 +1,107 @@
+{
+  "corpus": "current_law_v2",
+  "corpus_manifest": "manifest/current_law_v2_manifest.json",
+  "corpus_status": "provisional",
+  "adapter_version": "1.0",
+  "checked_on": "2026-12-03",
+  "measurement_method": "raw_content_tokens",
+  "status_definitions": {
+    "MEASURED": "all 100 pairs measured in both languages; every guard held on all 200 texts",
+    "EQUIVALENT": "token ids identical to another tokenizer's on all 200 corpus texts; reported only as a member of that tokenizer's group, never as an independent result. `equivalence.scope` says whether the tokenizer files are also identical",
+    "EXCLUDED": "at least one corpus text cannot be represented faithfully; no value published",
+    "UNAVAILABLE": "no public tokenizer could be verified; nothing substituted"
+  },
+  "failure_policy": "an integrity, retrieval or unexpected failure aborts the run before writing; published statuses and evidence must be reproduced exactly",
+  "asset_policy": "allow-listed tokenizer files only (tokenizer.json, tokenizer.model, tokenizer_config.json) at the pinned revision, SHA-256 checked before use; no weights; no repository code run; no tokenizer file is committed to this repository",
+  "adapters": {
+    "amazon-ergo-1.0": {
+      "key": "amazon-ergo-1.0",
+      "display": "Amazon Ergo 1.0",
+      "repo_id": "Amazon-FMR/Ergo",
+      "revision": "746d7568105afa62f08e88f7632cef007897e1be",
+      "model_country": "United States",
+      "model_developers": "Amazon; Hub organization Amazon-FMR",
+      "model_license": "Amazon Ergo Open-Weights License (Hub tag 'other', license_name amazon-ergo-open-weight-license; LICENSE.md in the pinned repository, SHA-256 8d5d4e7df1df6709a71c014875ea1b773ca4f896ac485f1c82ea2a26f7354fb9)",
+      "tokenizer_name": "Ergo tokenizer",
+      "tokenizer_developer": "Amazon",
+      "tokenizer_type": "SentencePiece-style BPE (byte fallback)",
+      "tokenizer_origin": "Released by Amazon with Ergo 1.0; tokenizer ancestry is undocumented in the model card",
+      "tokenizer_terms": "Amazon's release license defines the Model as the model and associated documentation, including weights and configuration files. It requires the license in copies or substantial portions and requires compliance with the Acceptable Use Policy. No separate tokenizer license is stated in the release. Applicability of Gemma's terms to Ergo remains unresolved and is not assessed from vocabulary overlap",
+      "adapter": "tokenizers",
+      "measurement_method": "raw_content_tokens",
+      "source_note": "Released tokenizer.json (SentencePiece-style BPE, 262,144 base strings, 249 also in added_tokens, byte fallback; normalizer replaces ' ' with '▁'; no pre-tokenizer and no post-processor, so no BOS/EOS is added even by the default call). tokenizer_config.json: ErgoTokenizer, add_bos_token=false, add_eos_token=false. The chat format (chat_template.jinja: role labels, <ctrl0>/<ctrl100> turn markers and a default system prompt) is excluded from the benchmark. The model card lists only English as a language and describes Ergo as a model for software engineering and agentic workflows.",
+      "assets": {
+        "tokenizer.json": {
+          "sha256": "c93b11a3d64e1cd925d2264178fce1741f31bf44d20ee1f2259ea2bdd01f8282",
+          "bytes": 33604895
+        },
+        "tokenizer_config.json": {
+          "sha256": "de4a4da1aa15630d853359abaae977b0dc5c1566b97b0925eacdc03942e2b627",
+          "bytes": 1089
+        }
+      },
+      "runtime": "tokenizers 0.22.1 Tokenizer.encode(text, add_special_tokens=False)",
+      "vocab_size": 262144,
+      "checks": {
+        "texts": 200,
+        "failed_texts": 0,
+        "failures": {},
+        "guards": "no truncation/overflow; every character covered; no special or unknown ids; decode round-trip; identical ids on repeat",
+        "ids_sha256": "761b8bdf9b49fd123984bb6f4ff3c98ce1273792940492bed360947325e18f07",
+        "round_trip": "exact"
+      },
+      "official_crosscheck": {
+        "reference": "sentencepiece 0.2.1 SentencePieceProcessor.encode with the repository's tokenizer.model (sha256 8146667a1240dd1078cb744fed064230b0d86fdfeda5321d749cb9109a9e5431)",
+        "texts": 200,
+        "identical_ids": 200
+      },
+      "default_call_check": {
+        "texts": 200,
+        "identical_ids": 200,
+        "note": "no BOS/EOS or template tokens are added even with add_special_tokens=True"
+      },
+      "base_vocab_overlap_with_gemma3": {
+        "definition": "exact string keys in tokenizer.json model.vocab; exclude the added_tokens list",
+        "reference": {
+          "repo_id": "QCRI/Fanar-2-27B-Instruct",
+          "revision": "074005040e9c3511b1c43b4298bef09908285534",
+          "tokenizer_json_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795"
+        },
+        "ergo_base_pieces": 262144,
+        "gemma3_base_pieces": 262144,
+        "shared_base_pieces": 189375,
+        "union_base_pieces": 334913
+      },
+      "isolated_crosscheck": {
+        "date": "2026-12-03",
+        "reference": "official transformers 5.25.0 ErgoTokenizer via AutoTokenizer (built-in class, no trust_remote_code, no PyTorch installed), tokenizers 0.23.3, on the pinned tokenizer files",
+        "texts": "all 200 corpus texts plus 18 synthetic strings",
+        "result": "token ids identical for every text with encode(text, add_special_tokens=False) and with the default encode(text): 0 mismatches of 200",
+        "fixture": "tests/ergo_reference_ids.json",
+        "fixture_note": "synthetic, non-legal strings",
+        "chat_template_overhead": {
+          "note": "observation only; never added to or subtracted from any count",
+          "tokens_added_for_one_user_message": {
+            "default system prompt, add_generation_prompt=True": 48,
+            "default system prompt, add_generation_prompt=False": 44,
+            "enable_thinking=False, add_generation_prompt=True": 49
+          },
+          "chat_template_jinja_sha256": "e97f1384e4a5379843a16a329a5eb049e1ee51d4018525bd96685cfe389e871a"
+        },
+        "control_strings": "A literal '<ctrl0>' in text encodes as control id 7 (the documented chat-format behaviour unless sanitize_control_tokens is used); ATTI refuses such text rather than counting it, and none of the 200 corpus texts contains a control string."
+      },
+      "compared_with": [
+        "QCRI/Fanar-2-27B-Instruct",
+        "Qwen/Qwen2.5-3B-Instruct",
+        "aubmindlab/aragpt2-mega",
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "humain-ai/ALLaM-7B-Instruct-preview",
+        "inception42/Jais-3-375B-A23B",
+        "mistralai/Mistral-7B-Instruct-v0.3",
+        "moonshotai/Kimi-K3.1-Pro",
+        "zai-org/GLM-5.3-Flash"
+      ],
+      "status": "MEASURED"
+    }
+  }
+}
